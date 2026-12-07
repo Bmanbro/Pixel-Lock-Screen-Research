@@ -1,0 +1,132 @@
+package dev.prism.lockstudio;
+
+import android.content.Context;
+import android.graphics.*;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
+/** One compositing pipeline for editor, preview and wallpaper: background -> clock -> subject. */
+final class SceneRenderer {
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private Bitmap photo, foreground;
+
+    void load(Context c) {
+        release();
+        photo = PhotoStore.load(PhotoStore.photoFile(c));
+        Bitmap mask = PhotoStore.load(PhotoStore.maskFile(c));
+        if (photo != null && mask != null && photo.getWidth() == mask.getWidth() && photo.getHeight() == mask.getHeight()) {
+            foreground = Bitmap.createBitmap(photo.getWidth(), photo.getHeight(), Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(foreground);
+            canvas.drawBitmap(photo, 0, 0, paint);
+            paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+            canvas.drawBitmap(mask, 0, 0, paint);
+            paint.setXfermode(null);
+        }
+        if (mask != null) mask.recycle();
+    }
+    void release() {
+        if (photo != null) photo.recycle();
+        if (foreground != null) foreground.recycle();
+        photo = null; foreground = null;
+    }
+    boolean hasPhoto() { return photo != null; }
+    boolean hasDepthMask() { return foreground != null; }
+    private Matrix crop(int w, int h) {
+        float[] v = ClockMath.crop(photo.getWidth(), photo.getHeight(), w, h);
+        Matrix m = new Matrix(); m.setScale(v[0], v[0]); m.postTranslate(v[1], v[2]); return m;
+    }
+    void draw(Canvas c, int w, int h, SceneSettings s, ZonedDateTime now, boolean clock) {
+        if (w <= 0 || h <= 0) return;
+        paint.reset(); paint.setAntiAlias(true); paint.setFilterBitmap(true);
+        if (photo != null) c.drawBitmap(photo, crop(w, h), paint); else backdrop(c, w, h);
+        if (clock) drawClock(c, w, h, s, now);
+        if (s.depth) {
+            if (photo == null) ridge(c, w, h);
+            else if (foreground != null) c.drawBitmap(foreground, crop(w, h), paint);
+        }
+        // A subtle bottom scrim keeps preview controls readable without altering the image itself.
+        paint.setShader(new LinearGradient(0, h * .75f, 0, h, 0x00091419, 0x99101a1c, Shader.TileMode.CLAMP));
+        c.drawRect(0, h * .75f, w, h, paint); paint.setShader(null);
+    }
+    private void backdrop(Canvas c, int w, int h) {
+        paint.setShader(new LinearGradient(0, 0, w * .5f, h,
+            new int[]{0xff102c3c, 0xff526f79, 0xffcfbfa4, 0xffddb391}, null, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, w, h, paint); paint.setShader(null);
+        paint.setColor(0xffffdfb0); c.drawCircle(w * .74f, h * .27f, w * .15f, paint);
+        Path distant = new Path();
+        distant.moveTo(0, h * .61f); distant.lineTo(w * .31f, h * .43f);
+        distant.lineTo(w * .57f, h * .61f); distant.lineTo(w * .81f, h * .46f);
+        distant.lineTo(w, h * .59f); distant.lineTo(w, h); distant.lineTo(0, h); distant.close();
+        paint.setColor(0xff697b78); c.drawPath(distant, paint);
+        ridge(c, w, h);
+    }
+    private void ridge(Canvas c, int w, int h) {
+        Path p = new Path();
+        p.moveTo(-w * .08f, h * .82f); p.lineTo(w * .19f, h * .57f);
+        p.lineTo(w * .33f, h * .60f); p.lineTo(w * .60f, h * .395f);
+        p.lineTo(w * .67f, h * .465f); p.lineTo(w * .73f, h * .445f);
+        p.lineTo(w * 1.1f, h * .85f); p.lineTo(w * 1.1f, h); p.lineTo(0, h); p.close();
+        paint.setShader(new LinearGradient(0, h * .4f, w, h,
+            new int[]{0xffa1b9ad, 0xff345861, 0xff112e3c}, null, Shader.TileMode.CLAMP));
+        c.drawPath(p, paint); paint.setShader(null);
+        Path face = new Path(); face.moveTo(w * .60f, h * .395f);
+        face.lineTo(w * .50f, h * .72f); face.lineTo(w * .27f, h * .89f);
+        face.lineTo(w, h); face.lineTo(w, h * .75f); face.lineTo(w * .73f, h * .445f);
+        face.lineTo(w * .67f, h * .465f); face.close();
+        paint.setShader(new LinearGradient(w * .5f, h * .4f, w, h, 0xff446878, 0xff102737, Shader.TileMode.CLAMP));
+        c.drawPath(face, paint); paint.setShader(null);
+        // Contour strokes are original artwork and remain aligned in the foreground pass.
+        paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(w * .0015f); paint.setColor(0x256f9797);
+        for (int i = 0; i < 13; i++) {
+            Path line = new Path(); line.moveTo(w * (.63f + i * .011f), h * (.48f + i * .018f));
+            line.cubicTo(w * .6f, h * .70f, w * .83f, h * .81f, w * 1.08f, h * (.87f + i * .016f));
+            c.drawPath(line, paint);
+        }
+        paint.setStyle(Paint.Style.FILL);
+    }
+    private void drawClock(Canvas c, int w, int h, SceneSettings s, ZonedDateTime now) {
+        int tint = SceneSettings.TINTS[s.tint];
+        paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        paint.setTextAlign(Paint.Align.CENTER); paint.setTextSize(w * .043f); paint.setColor(tint);
+        paint.setShadowLayer(w * .009f, 0, 1, 0x77000000);
+        c.drawText(now.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())), w / 2f,
+            Math.max(h * .10f, h * s.position - w * .055f), paint);
+        paint.clearShadowLayer();
+        String face = s.font == 0 ? "sans-serif-condensed" : s.font == 1 ? "sans-serif" : "serif";
+        paint.setTypeface(Typeface.create(face, s.font == 2 ? Typeface.NORMAL : Typeface.BOLD));
+        paint.setTextAlign(Paint.Align.LEFT); paint.setTextSize(200);
+        Path glyph = new Path(); String time = ClockMath.time(now, s.twentyFour);
+        paint.getTextPath(time, 0, time.length(), 0, 0, glyph);
+        RectF bounds = new RectF(); glyph.computeBounds(bounds, true);
+        float width = w * s.size;
+        float height = w * s.size * (s.font == 0 ? .70f : s.font == 1 ? .42f : .47f);
+        Matrix transform = new Matrix();
+        transform.setRectToRect(bounds, new RectF((w - width) / 2, h * s.position,
+            (w + width) / 2, h * s.position + height), Matrix.ScaleToFit.FILL);
+        glyph.transform(transform);
+        if (s.style == 0) {
+            // Photo refraction is clipped to the glyph, with a translucent tint and lit edges.
+            if (photo != null) {
+                BitmapShader image = new BitmapShader(photo, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+                Matrix m = crop(w, h); m.postTranslate(w * .008f, h * .003f); image.setLocalMatrix(m);
+                paint.setShader(image); paint.setAlpha(200); c.drawPath(glyph, paint);
+                paint.setAlpha(255); paint.setShader(null);
+            }
+            paint.setShader(new LinearGradient(0, h * s.position, w, h * s.position + height,
+                new int[]{withAlpha(tint, 210), withAlpha(tint, 75), withAlpha(tint, 140)},
+                new float[]{0, .52f, 1}, Shader.TileMode.CLAMP));
+            c.drawPath(glyph, paint); paint.setShader(null);
+            paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(Math.max(1, w * .0023f));
+            paint.setShader(new LinearGradient(0, h * s.position, w, h * s.position + height,
+                new int[]{0xf5ffffff, withAlpha(tint, 100), 0xc5ffffff}, null, Shader.TileMode.CLAMP));
+            c.drawPath(glyph, paint); paint.setShader(null); paint.setStyle(Paint.Style.FILL);
+        } else if (s.style == 1) {
+            paint.setColor(tint); paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(w * .0035f);
+            c.drawPath(glyph, paint); paint.setStyle(Paint.Style.FILL);
+        } else {
+            paint.setColor(tint); c.drawPath(glyph, paint);
+        }
+    }
+    private static int withAlpha(int color, int alpha) { return (color & 0xffffff) | (alpha << 24); }
+}

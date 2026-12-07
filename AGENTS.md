@@ -6,7 +6,11 @@ Research, prototype, and validate Pixel 7 Pro lock screen customizations with re
 
 Follow the user's current instructions and applicable parent guidance. Read more specific `AGENTS.md` files before changing their directories. Proceed autonomously with authorized research, edits, and checks; ask only for missing decisions or actions outside the authorized scope.
 
-At creation, this workspace has no application, build configuration, or usable Git repository. Recheck its state on each task. Do not invent a remote, Android version, installed toolchain, test result, or connected device. Creating this document does not initialize Git, install skills, or authorize changes to a phone.
+This repository now contains Prism, a native Android Views/Canvas prototype, with Gradle build configuration and CI. Read `README.md`, `docs/testing.md`, and the current device research note before working on the app. Recheck repository/device state on each task; do not invent a remote, Android version, test result, or connected device.
+
+The user chose **stock Android only: no root or bootloader changes**. Keep the secure keyguard intact. The app preview and live wallpaper must remain clearly distinguished from replacing the system lock screen.
+
+Use JDK 17, the pinned Gradle 8.13 wrapper, SDK platform 36 and Build Tools 35.0.0. Standard checks are `./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest`; use `:app:connectedDebugAndroidTest` on an authorized, unlocked device for UI/rendering changes. See `docs/testing.md` for device-test side effects and limitations.
 
 ## Start each task
 

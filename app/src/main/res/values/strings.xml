@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Prism</string>
+    <string name="importing_photo">Importing photo…</string>
+    <string name="wallpaper_description">Layered clocks and photographs. Pixel’s system clock remains above this wallpaper.</string>
+</resources>
