@@ -9,19 +9,21 @@ A live glass/depth lock-screen clock for the tested stock Pixel 7 Pro, plus a ph
 1. Install Prism and complete the one-time USB grant and private recovery backup in [live-clock setup](docs/research/2026-12-07-live-clock-replacement.md#setup).
 2. Open **Apply live wallpaper** → **Set wallpaper** → **Lock screen**. Your home wallpaper stays separate.
 3. Return to Prism and tap **Use Prism clock**, then close the editor and sleep/wake the phone.
-4. Choose Glass, Outline or Solid; Tall, Round or Editorial; and a color, size and position. Import a photo and **Paint subject** to place its foreground over the clock. The original mountain scene works immediately.
+4. Choose Glass, Outline or Solid, open the twelve-font library or import a TTF/OTF font, and adjust width and height independently. Set any RGB color, gradient, spacing, opacity and position; save favorite styles. Import a photo and open **Paint subject** → **Auto subject** or refine with tap selection, zoom, paint and undo. The original mountain scene works immediately.
 
-**Restore Pixel clock before uninstalling, clearing data or force-stopping Prism.** The app saves your original clock configuration. An independent USB recovery tool is included for cases where the app cannot run. See [restoration and limitations](docs/research/2026-12-07-live-clock-replacement.md#restore).
+**Restore Pixel clock before uninstalling, clearing data or force-stopping Prism.** If you enabled **Match system accent**, also use **Restore system accent** before uninstalling or clearing data. The app saves your original clock configuration. An independent USB recovery tool is included for cases where the app cannot run. See [restoration and limitations](docs/research/2026-12-07-live-clock-replacement.md#restore).
 
 **Open preview** is still available as a separate app preview with alarm/camera controls. Those preview buttons are not wallpaper controls; the live lock screen retains Android's native shortcuts.
 
 ## Included
 
-- Current local time/date, 12/24-hour format, three finishes, three type treatments and four tints.
+- Current local time/date, 12/24-hour format, three finishes, twelve font choices, custom font import, full RGB colors and two-color gradients.
+- Independent clock width/height, horizontal/vertical position, digit spacing, opacity, four style presets and named saved styles.
+- Optional matching Android system accent, with independent restoration. This tints native fingerprint/shortcut controls and other Android surfaces; it is not limited to the lock screen.
 - A shared background → clock → foreground compositor for editor, preview and wallpaper.
-- Manual photo masking with paint, erase and brush-size controls; no automatic segmentation yet.
+- On-device automatic subject selection through ML Kit, connected-color tap selection, 1–8× pinch zoom/pan, paint/erase, adjustable brush/tolerance and undo/redo. Mask drafts survive rotation.
 - Photo import bounded to a 1600-pixel longest edge, private storage, and explicit backup/transfer exclusions.
-- No network, camera, storage, accessibility or notification-listener permissions.
+- Photos, masks and imported fonts stay in private app storage. The ML Kit dependencies add Internet/network-state permissions; first use can download a model through Google Play services. Image inference runs on device. No camera, broad storage, accessibility or notification-listener permission.
 - Visibility-aware minute updates, with no wake lock or always-running foreground service.
 - Reproducible Gradle wrapper, unit tests, device tests, and GitHub build/lint/unit-test checks.
 
@@ -53,6 +55,8 @@ To remove Prism, first use **Restore Pixel clock**, choose a replacement lock wa
 
 ## Research and evidence
 
+- [Customization and subject tools](docs/research/2026-12-07-customization.md)
+- [Native control color investigation](docs/research/2026-12-07-system-control-styling.md)
 - [Live visible clock replacement, device evidence and recovery](docs/research/2026-12-07-live-clock-replacement.md)
 - [Initial Pixel feasibility, baseline and API boundaries](docs/research/2026-12-07-stock-pixel-feasibility.md)
 - [Testing strategy and results](docs/testing.md)
@@ -60,3 +64,5 @@ To remove Prism, first use **Restore Pixel clock**, choose a replacement lock wa
 - [Contributor and Codex instructions](AGENTS.md)
 
 The example screenshot supplied in the conversation is a visual reference, not a bundled asset. The mountain scene and icon paths are original code-drawn artwork. Photos, device identifiers, screenshots with personal content, and raw traces stay out of Git.
+
+Bundled font sources, pinned revision, hashes and OFL licenses are in [font licenses](docs/licenses/fonts/manifest.json). Custom imports support up to 20 font files, each at most 12 MB; Android must be able to load their digits.

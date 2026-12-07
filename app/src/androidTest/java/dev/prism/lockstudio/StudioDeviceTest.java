@@ -20,7 +20,7 @@ public class StudioDeviceTest {
     @Test public void editorLaunchesAndReturnsFromPreview() {
         try (ActivityScenario<MainActivity> activity = ActivityScenario.launch(MainActivity.class)) {
             onView(withText("Prism")).check(matches(isDisplayed()));
-            onView(withText("Open preview")).perform(scrollTo(), click());
+            onView(withText("Open preview")).perform(click());
             onView(withText("PRISM  /  PREVIEW")).check(matches(isDisplayed()));
             onView(withText("Close preview")).perform(click());
             onView(withText("Prism")).check(matches(isDisplayed()));

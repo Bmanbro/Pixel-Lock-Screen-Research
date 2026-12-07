@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">Prism</string>
     <string name="importing_photo">Importing photo…</string>
-    <string name="wallpaper_description">Layered clocks and photographs. Pixel’s system clock remains above this wallpaper.</string>
+    <string name="wallpaper_description">Layered clocks and photographs, with optional live clock replacement after USB setup.</string>
     <string name="scene_status">%1$s%2$s</string>
+    <string name="font_label">Font · %1$s</string>
+    <string name="font_sample">%1$s   12:48</string>
 </resources>

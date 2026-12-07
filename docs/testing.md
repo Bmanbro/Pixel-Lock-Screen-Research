@@ -1,5 +1,17 @@
 # Prism validation
 
+## Customization update — current acceptance
+
+- Version 0.2.0 debug/app-test APK builds and Android lint passed (zero errors, two recommendations: pinned Gradle version and platform Switch styling).
+- **27 physical Pixel instrumentation tests passed**, including the opt-in actual subject-model test using a private cache copy of the existing Prism photo. **11 JVM tests** and **6 host recovery-tool tests** passed. Without a private fixture, the real-model test is skipped; CI does not claim this physical-device coverage.
+- Inspected an on-device twelve-font review sheet, including “6:89”; overlapping internal strokes are removed. Custom font success/rejection, color validation and rotation persistence passed.
+- The complete editor → mask navigation, automatic selection, confirmation and Cancel/discard flow worked manually. The automatic mask followed the photo's plate; the original saved mask was preserved. Synthetic tests cover save, undo/redo, rotation and model failures.
+- Reversible purple system-palette trial visibly tinted fingerprint/shortcut surfaces, with exact original JSON and palette resources restored. The app's Apply/Restore actions also passed, and the independent USB export matched the original theme.
+- Reapplied Prism to **Lock screen only** after testing, enabled its clock, exited the editor and slept/woke. Android reported `showing=true`, `inputRestricted=true`, `occluded=false`; Prism remained the lock wallpaper and the home wallpaper remained ImageWallpaper. The user's photo and styling were retained. System accent matching was restored/off at delivery.
+- The first device pass found an intermittent preview-close failure during system-bar transitions. Stable reserved bar insets fixed button movement; the final complete suite passed.
+
+See [customization implementation and actual-model limits](research/2026-12-07-customization.md) and [native control colors/recovery](research/2026-12-07-system-control-styling.md). Private screenshots, photos, test logs and model results are excluded from Git.
+
 ## Live clock validation update
 
 The later [device investigation](research/2026-12-07-live-clock-replacement.md) establishes a live visible clock replacement on the tested build. Earlier prototype-only observations below are historical, not the current acceptance result.
@@ -90,7 +102,7 @@ GROUP BY s.name;
 - Applied wallpaper lifecycle, separate home/lock destinations, reboot, notifications and media interactions. Applying wallpaper requires choosing a replacement image for rollback; preview-only evidence does not establish these behaviors.
 - AOD (disabled on this device), prolonged screen-off operation and battery measurement.
 - TalkBack, large text, landscape, low-memory/process death, rotation during import/mask save, and additional Android releases. Current tests cover recreation of clock styling, not all editor state.
-- Automatic subject segmentation and mask edge refinement; current masking is manual.
+- Additional automatic-segmentation quality cases (hair, transparency, low contrast) and process-death draft recovery. Automatic selection and refinement are now implemented; see the current acceptance above.
 - Full document-picker import and editor-to-mask navigation using a chosen real photo.
 
 Visible clock replacement is now validated as described above. Replacement of Android’s secure lock screen remains outside scope.

@@ -1,0 +1,98 @@
+[
+  {
+    "family": "bebasneue",
+    "revision": "1179807583d55291a13604e30b6affd988d08bb4",
+    "BebasNeue-Regular.ttf": {
+      "path": "app/src/main/assets/fonts/bebas.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/bebasneue/BebasNeue-Regular.ttf",
+      "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73"
+    },
+    "OFL.txt": {
+      "path": "docs/licenses/fonts/bebasneue-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/bebasneue/OFL.txt",
+      "sha256": "1ad713665104ebc1ad80176b6b14f2d7dbc91aeed4180855a9514bb350b52e31",
+      "upstream_sha256": "72082f6cb4d04be2ecf7cc7d9e1e7d73787f0af8a5a278a47cade70c16b78341",
+      "normalization": "LF line endings and trailing whitespace removed; license wording unchanged"
+    }
+  },
+  {
+    "family": "anton",
+    "revision": "1179807583d55291a13604e30b6affd988d08bb4",
+    "Anton-Regular.ttf": {
+      "path": "app/src/main/assets/fonts/anton.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/anton/Anton-Regular.ttf",
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"
+    },
+    "OFL.txt": {
+      "path": "docs/licenses/fonts/anton-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/anton/OFL.txt",
+      "sha256": "9267baca92b7a7ce9db6dd9e6cc32c9fe3ddf1ac96e421d5f87c5746b9089d6a",
+      "upstream_sha256": "ee67e6ee22790b7929f1a3769ca2801d565c64b5a9096942c1adf5596de9c9e4",
+      "normalization": "LF line endings and trailing whitespace removed; license wording unchanged"
+    }
+  },
+  {
+    "family": "orbitron",
+    "revision": "1179807583d55291a13604e30b6affd988d08bb4",
+    "Orbitron[wght].ttf": {
+      "path": "app/src/main/assets/fonts/orbitron.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/orbitron/Orbitron%5Bwght%5D.ttf",
+      "sha256": "f42db2dd16e642258e35782916eceb1dcdbea06fb958d77ad71dc5963587e8fd"
+    },
+    "OFL.txt": {
+      "path": "docs/licenses/fonts/orbitron-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/orbitron/OFL.txt",
+      "sha256": "dd6fdb6716fd179d1fe891759efb3f9200753fdf6abf513b55b712c4ae16e512",
+      "upstream_sha256": "ab609b0e110d622435ff337cdf233288556e011bbf9bd0550be98846c0630819",
+      "normalization": "LF line endings and trailing whitespace removed; license wording unchanged"
+    }
+  },
+  {
+    "family": "spacegrotesk",
+    "revision": "1179807583d55291a13604e30b6affd988d08bb4",
+    "SpaceGrotesk[wght].ttf": {
+      "path": "app/src/main/assets/fonts/space.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf",
+      "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72"
+    },
+    "OFL.txt": {
+      "path": "docs/licenses/fonts/spacegrotesk-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/spacegrotesk/OFL.txt",
+      "sha256": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943",
+      "upstream_sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+      "normalization": "LF line endings and trailing whitespace removed; license wording unchanged"
+    }
+  },
+  {
+    "family": "dmserifdisplay",
+    "revision": "1179807583d55291a13604e30b6affd988d08bb4",
+    "DMSerifDisplay-Regular.ttf": {
+      "path": "app/src/main/assets/fonts/editorial.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/dmserifdisplay/DMSerifDisplay-Regular.ttf",
+      "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616"
+    },
+    "OFL.txt": {
+      "path": "docs/licenses/fonts/dmserifdisplay-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/dmserifdisplay/OFL.txt",
+      "sha256": "aa49c876a28d8c0b0a3027d6c25b9c607eee8c0fb96165011d42a6ace1408fe1",
+      "upstream_sha256": "a3e5cdd67d4571dd0a24fcc968de0efde7ae97ef752daf0906e4767619dd7231",
+      "normalization": "LF line endings and trailing whitespace removed; license wording unchanged"
+    }
+  },
+  {
+    "family": "bungee",
+    "revision": "1179807583d55291a13604e30b6affd988d08bb4",
+    "Bungee-Regular.ttf": {
+      "path": "app/src/main/assets/fonts/bungee.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/bungee/Bungee-Regular.ttf",
+      "sha256": "c4f5361ce120af3e6b9156d0bf379fa19cda2ea0cd18ac01fd99596c6bf66e3f"
+    },
+    "OFL.txt": {
+      "path": "docs/licenses/fonts/bungee-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/bungee/OFL.txt",
+      "sha256": "3222aa4c0c12b78dcfd5e52879d7983a3b37e72c9cab4f95e4bbfbab9e3d91da",
+      "upstream_sha256": "d5787a50dde5be6c6daecab9ed459939b1bc37cff0d0e00257eaf1ec2cf4c16c",
+      "normalization": "LF line endings and trailing whitespace removed; license wording unchanged"
+    }
+  }
+]
