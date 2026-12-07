@@ -17,6 +17,8 @@ Device tests temporarily navigate Prism and change its state. Styling is restore
 
 Final local run: **PASS** — debug build, lint, five JVM tests and eight Pixel instrumented tests (zero failures). Lint reports zero errors and one Gradle-version recommendation; the wrapper remains at the AGP-documented 8.13 baseline. The build also reports deprecated API/Gradle usage; no check was suppressed to obtain a pass.
 
+The first GitHub run failed before building because its Ubuntu 26.04 runner did not expose `sdkmanager`. CI now explicitly provisions the SDK using [setup-android](https://github.com/android-actions/setup-android) pinned to `be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd`, with command-line tools `12266719` and the required SDK packages. Check the branch's latest GitHub run for the current remote result.
+
 - Five JVM tests: midnight/noon and 12/24-hour formatting, minute-boundary scheduling, crop transforms, invalid dimensions, and clamping.
 - Device tests: preview navigation; style preservation through activity recreation; foreground occlusion; distinct finish rendering; bounded photo import and obsolete-mask removal; selective photo-mask compositing; rejected corrupt input preserving the previous photo; brush gesture and saved mask pixels.
 - Lint and debug APK builds. CI also builds the instrumentation APK; it does not execute physical Pixel tests.
