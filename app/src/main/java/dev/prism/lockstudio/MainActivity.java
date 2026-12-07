@@ -79,19 +79,21 @@ public class MainActivity extends Activity {
         }), true); Ui.add(body, photoActions, 8);
         Ui.add(body, Ui.text(this, "Paint over the subject to let it overlap the clock. Photos and masks stay on this device.", 12, Ui.MUTED), 10);
 
-        section(body, "03", "Try it on your Pixel");
-        Ui.add(body, Ui.text(this, "Preview is an app screen. Open it, then turn the screen off and on to try it above the lock screen. Back returns to Android’s lock screen; Unlock uses Android authentication.", 13, Ui.MUTED), 4);
-        toggle(body, "Include clock in live wallpaper", settings.wallpaperClock, checked -> { settings.wallpaperClock = checked; changed(); });
-        Ui.add(body, Ui.text(this, "Live wallpaper keeps Pixel’s system clock and shortcuts. Adding Prism’s clock may show two clocks. Wallpaper cannot provide these preview shortcut buttons or replace the system clock.", 12, Ui.MUTED), 4);
-        Ui.add(body, Ui.button(this, "Preview live wallpaper", false, v -> {
-            new AlertDialog.Builder(this).setTitle("Live wallpaper experiment")
-                .setMessage("Android will open its wallpaper preview. You choose whether and where to apply it. To restore your wallpaper later, use Wallpaper & style and select your previous image. Clock depth affects only Prism’s clock.")
-                .setNegativeButton("Cancel", null).setPositiveButton("Open Android preview", (d, which) -> {
-                    try { startActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                        .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(this, PrismWallpaper.class))); }
-                    catch (android.content.ActivityNotFoundException e) { Ui.toast(this, "This device has no live wallpaper picker."); }
-                }).show();
+        section(body, "03", "Your lock screen");
+        Ui.add(body, Ui.text(this, "Apply Prism’s live wallpaper, then enable its clock. Android keeps your fingerprint, notifications, date and shortcuts. Restore the Pixel clock before uninstalling Prism or clearing its data.", 13, Ui.MUTED), 4);
+        Ui.add(body, Ui.button(this, "Apply live wallpaper", true, v -> {
+            try { startActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(this, PrismWallpaper.class))); }
+            catch (android.content.ActivityNotFoundException e) { Ui.toast(this, "This device has no live wallpaper picker."); }
         }), 14);
+        Ui.add(body, Ui.button(this, "Use Prism clock", true, v -> {
+            try { NativeClock.enable(this); refresh(); Ui.toast(this, "Prism clock is live. Lock your phone to see it."); }
+            catch (Exception e) { Ui.toast(this, e.getMessage() == null ? "Could not enable clock replacement." : e.getMessage()); }
+        }), 10);
+        Ui.add(body, Ui.button(this, "Restore Pixel clock", false, v -> {
+            try { NativeClock.restore(this); refresh(); Ui.toast(this, "Pixel clock restored."); }
+            catch (RuntimeException e) { Ui.toast(this, "Restore failed. Keep Prism installed and reconnect USB for recovery."); }
+        }), 10);
         Ui.add(body, Ui.button(this, "Open Wallpaper & style", false, v -> {
             try { startActivity(new Intent(Intent.ACTION_SET_WALLPAPER)); }
             catch (android.content.ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
@@ -137,10 +139,10 @@ public class MainActivity extends Activity {
     }
     private void changed() { settings.save(this); scene.settings = settings; scene.invalidate(); }
     private void refresh() {
-        if (scene == null) return; scene.reload(); settings = SceneSettings.load(this);
-        status.setText(scene.renderer.hasPhoto()
+        if (scene == null) return; NativeClock.reconcile(this); scene.reload(); settings = SceneSettings.load(this);
+        status.setText(getString(R.string.scene_status, NativeClock.active(this) ? "PRISM CLOCK ACTIVE  ·  " : "", scene.renderer.hasPhoto()
             ? (scene.renderer.hasDepthMask() ? "Your photo  ·  Depth mask ready" : "Your photo  ·  Paint a subject to add depth")
-            : "Alpine dusk  ·  Original layered artwork");
+            : "Alpine dusk  ·  Original layered artwork"));
     }
     @Override protected void onResume() { super.onResume(); refresh(); }
     @Override protected void onActivityResult(int request, int result, Intent data) {

@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'dev.prism.overlayprobe'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'dev.prism.overlayprobe'
+        minSdk 33
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+}

@@ -19,20 +19,22 @@ public class PrismWallpaper extends WallpaperService {
         boolean visible, ready;
         final Runnable tick = this::draw;
         final BroadcastReceiver events = new BroadcastReceiver() {
-            @Override public void onReceive(Context c, Intent i) { if (visible) draw(); }
+            @Override public void onReceive(Context c, Intent i) { if (Intent.ACTION_WALLPAPER_CHANGED.equals(i.getAction())) NativeClock.reconcile(PrismWallpaper.this); if (visible) draw(); }
         };
         @Override public void onCreate(SurfaceHolder holder) {
             super.onCreate(holder); renderer.load(PrismWallpaper.this);
             prefs.registerOnSharedPreferenceChangeListener(this);
+            getSharedPreferences(NativeClock.PREFS, MODE_PRIVATE).registerOnSharedPreferenceChangeListener(this);
             IntentFilter f = new IntentFilter();
             f.addAction(Intent.ACTION_TIME_CHANGED); f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
-            f.addAction(Intent.ACTION_USER_PRESENT); f.addAction(Intent.ACTION_SCREEN_ON);
+            f.addAction(Intent.ACTION_WALLPAPER_CHANGED); f.addAction(Intent.ACTION_USER_PRESENT); f.addAction(Intent.ACTION_SCREEN_ON);
             registerReceiver(events, f, Context.RECEIVER_NOT_EXPORTED);
         }
         @Override public void onVisibilityChanged(boolean v) {
             visible = v; handler.removeCallbacks(tick);
             if (v) { renderer.load(PrismWallpaper.this); draw(); }
         }
+        @Override public void onWallpaperFlagsChanged(int which) { NativeClock.reconcile(PrismWallpaper.this); draw(); }
         @Override public void onSurfaceCreated(SurfaceHolder holder) { super.onSurfaceCreated(holder); ready = true; draw(); }
         @Override public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) { draw(); }
         @Override public void onSurfaceDestroyed(SurfaceHolder holder) {
@@ -43,17 +45,20 @@ public class PrismWallpaper extends WallpaperService {
             handler.removeCallbacks(tick);
             if (!visible || !ready || !getSurfaceHolder().getSurface().isValid()) return;
             SceneSettings s = SceneSettings.load(PrismWallpaper.this);
-            boolean clock = s.wallpaperClock && (isPreview() || getSystemService(KeyguardManager.class).isKeyguardLocked());
+            boolean replacement = NativeClock.active(PrismWallpaper.this);
+            boolean clock = (replacement || s.wallpaperClock) && (isPreview() || getSystemService(KeyguardManager.class).isKeyguardLocked());
             Canvas c = null;
             try {
                 c = getSurfaceHolder().lockCanvas();
-                if (c != null) renderer.draw(c, c.getWidth(), c.getHeight(), s, ZonedDateTime.now(), clock);
+                if (c != null) renderer.draw(c, c.getWidth(), c.getHeight(), s, ZonedDateTime.now(), clock, !replacement);
             } finally { if (c != null) getSurfaceHolder().unlockCanvasAndPost(c); }
             if (clock) handler.postDelayed(tick, ClockMath.nextMinuteDelay(System.currentTimeMillis()));
         }
         @Override public void onDestroy() {
             handler.removeCallbacksAndMessages(null); prefs.unregisterOnSharedPreferenceChangeListener(this);
+            getSharedPreferences(NativeClock.PREFS, MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(this);
             unregisterReceiver(events); renderer.release(); super.onDestroy();
+            new Handler(Looper.getMainLooper()).postDelayed(() -> NativeClock.reconcile(PrismWallpaper.this), 1000);
         }
     }
 }

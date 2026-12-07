@@ -37,10 +37,13 @@ final class SceneRenderer {
         Matrix m = new Matrix(); m.setScale(v[0], v[0]); m.postTranslate(v[1], v[2]); return m;
     }
     void draw(Canvas c, int w, int h, SceneSettings s, ZonedDateTime now, boolean clock) {
+        draw(c, w, h, s, now, clock, true);
+    }
+    void draw(Canvas c, int w, int h, SceneSettings s, ZonedDateTime now, boolean clock, boolean date) {
         if (w <= 0 || h <= 0) return;
         paint.reset(); paint.setAntiAlias(true); paint.setFilterBitmap(true);
         if (photo != null) c.drawBitmap(photo, crop(w, h), paint); else backdrop(c, w, h);
-        if (clock) drawClock(c, w, h, s, now);
+        if (clock) drawClock(c, w, h, s, now, date);
         if (s.depth) {
             if (photo == null) ridge(c, w, h);
             else if (foreground != null) c.drawBitmap(foreground, crop(w, h), paint);
@@ -85,12 +88,12 @@ final class SceneRenderer {
         }
         paint.setStyle(Paint.Style.FILL);
     }
-    private void drawClock(Canvas c, int w, int h, SceneSettings s, ZonedDateTime now) {
+    private void drawClock(Canvas c, int w, int h, SceneSettings s, ZonedDateTime now, boolean date) {
         int tint = SceneSettings.TINTS[s.tint];
         paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         paint.setTextAlign(Paint.Align.CENTER); paint.setTextSize(w * .043f); paint.setColor(tint);
         paint.setShadowLayer(w * .009f, 0, 1, 0x77000000);
-        c.drawText(now.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())), w / 2f,
+        if (date) c.drawText(now.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())), w / 2f,
             Math.max(h * .10f, h * s.position - w * .055f), paint);
         paint.clearShadowLayer();
         String face = s.font == 0 ? "sans-serif-condensed" : s.font == 1 ? "sans-serif" : "serif";

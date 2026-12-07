@@ -1,0 +1,4 @@
+<resources>
+    <!-- Matches the observed stock value: the first probe does not hide or resize the clock. -->
+    <dimen name="large_clock_text_size">200dp</dimen>
+</resources>

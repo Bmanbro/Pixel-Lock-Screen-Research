@@ -1,5 +1,7 @@
 # Stock Pixel 7 Pro: layered lock screen investigation
 
+> Historical first milestone. The later [live-clock investigation](2026-12-07-live-clock-replacement.md) supersedes the initial feasibility conclusions: a transparent native clock plus live wallpaper now works on the tested build. The baseline below remains useful; statements about unchanged settings and uninspected loader code describe the earlier stage only.
+
 ## Request and acceptance criteria
 
 Explore iPhone-inspired translucent clock lettering, a subject in front of the clock, and glass icon buttons, using the supplied reference as design inspiration. Keep stock Android: no root, bootloader changes, firmware flashing, or disabled authentication.

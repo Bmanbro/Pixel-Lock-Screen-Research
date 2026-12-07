@@ -7,3 +7,6 @@ dependencyResolutionManagement {
 }
 rootProject.name = 'Prism'
 include ':app'
+include ':clockprobe', ':overlayprobe'
+project(':clockprobe').projectDir = file('probes/clockprobe')
+project(':overlayprobe').projectDir = file('probes/overlayprobe')

@@ -1,5 +1,21 @@
 # Prism validation
 
+## Live clock validation update
+
+The later [device investigation](research/2026-12-07-live-clock-replacement.md) establishes a live visible clock replacement on the tested build. Earlier prototype-only observations below are historical, not the current acceptance result.
+
+- Current app build, Android lint and five JVM tests: passed. Thirteen Pixel instrumentation tests: passed (the original eight plus five clock transaction/recovery tests). Recovery tests use fake settings and never change the real native clock.
+- The real app enable/restore controls were tested: original native-clock JSON returned exactly, then replacement was enabled again.
+- Applied Prism to lock screen only; home retained Android's image wallpaper. Closed the editor, slept/woke, and inspected the glass clock with mountain occlusion on native keyguard (`showing=true`, `inputRestricted=true`, `occluded=false`).
+- Observed the live digits advance from 6:11 to 6:12 while keyguard remained unoccluded; device time independently advanced from 18:11 to 18:12.
+- User confirmed normal fingerprint/PIN unlocking, unchanged home wallpaper and return to Prism after locking. The user also observed a brief native-clock flash during wake; a subsequent transition recording reproduced it. A temporary `doze_enabled=0` trial did not eliminate it; the original absent setting was restored.
+- Killed only Prism’s process once with its own UID: Android restarted it with a new PID, retained the lock-only wallpaper, and the custom clock rendered again at the current time. This is not a force-stop or reboot test.
+- Four host recovery-tool tests passed: exact restore, absent-setting deletion, protecting a newer clock/build, and refusing a transparent baseline.
+- Compact native clock layout: native digits remained hidden; date/weather retained Android's compact layout. Original double-line setting restored afterward.
+- Lint has zero errors and one existing Gradle-version recommendation. The scoped manifest `ProtectedPermissions` exception is intentional for the ADB-granted `WRITE_SECURE_SETTINGS`; its grant succeeded on this device. No other lint rule was disabled.
+
+Restore the native clock before instrumentation or reinstalling an active wallpaper app. During this session, testing/reinstallation made Android fall back to the original image wallpaper before replacement was enabled; Prism was reapplied after the tests. Force-stop/uninstall recovery is not guaranteed by app callbacks. Use the independent USB recovery file if necessary.
+
 ## Environment and commands
 
 Initial investigation: 2026-12-07. JDK 17, Gradle 8.13, AGP 8.11.1, SDK platform 36, Build Tools 35.0.0. The authorized Pixel 7 Pro runs Android 17 / API 37; see the [sanitized baseline](research/2026-12-07-stock-pixel-feasibility.md).
@@ -15,7 +31,7 @@ Device tests temporarily navigate Prism and change its state. Styling is restore
 
 ## Automated coverage
 
-Final local run: **PASS** — debug build, lint, five JVM tests and eight Pixel instrumented tests (zero failures). Lint reports zero errors and one Gradle-version recommendation; the wrapper remains at the AGP-documented 8.13 baseline. The build also reports deprecated API/Gradle usage; no check was suppressed to obtain a pass.
+Initial prototype run: **PASS** — debug build, lint, five JVM tests and eight Pixel instrumented tests (zero failures). Lint reports zero errors and one Gradle-version recommendation; the wrapper remains at the AGP-documented 8.13 baseline. The build also reports deprecated API/Gradle usage; no check was suppressed to obtain a pass.
 
 The first GitHub run failed before building because its Ubuntu 26.04 runner did not expose `sdkmanager`. CI now explicitly provisions the SDK using [setup-android](https://github.com/android-actions/setup-android) pinned to `be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd`, with command-line tools `12266719` and the required SDK packages. Check the branch's latest GitHub run for the current remote result.
 
@@ -77,4 +93,4 @@ GROUP BY s.name;
 - Automatic subject segmentation and mask edge refinement; current masking is manual.
 - Full document-picker import and editor-to-mask navigation using a chosen real photo.
 
-This is a research prototype, not a validated replacement for the secure system lock screen.
+Visible clock replacement is now validated as described above. Replacement of Android’s secure lock screen remains outside scope.

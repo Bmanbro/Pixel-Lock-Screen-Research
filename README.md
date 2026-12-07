@@ -1,18 +1,19 @@
 # Prism — Pixel lock screen studio
 
-A stock-Android research prototype for glass-inspired clock lettering, photo depth, and simple glass shortcut buttons. Built for experiments on a Pixel 7 Pro; the first inspected device runs Android 17 / API 37.
+A live glass/depth lock-screen clock for the tested stock Pixel 7 Pro, plus a photo and clock editor. No root or bootloader changes.
 
-**Prism does not replace Pixel's secure lock screen.** It offers an editor, an explicitly opened preview that can appear above keyguard, and an optional live wallpaper. A live wallpaper cannot remove the system clock or provide the preview's shortcut controls. Root and firmware modifications are out of scope.
+**Now verified live on Android 17 build `CP3A.261005.002.A1`:** Prism makes the default native clock transparent through an ADB-enabled setting, then draws its own changing clock in a lock-screen-only live wallpaper. Android keeps authentication, notifications, date/weather and shortcuts. This is a visible clock replacement; it does not install a new SystemUI clock provider. Other builds and AOD are not validated.
 
-## Try it
+## Use the live clock
 
-1. Install the debug APK and open **Prism**.
-2. Choose Glass, Outline or Solid; Tall, Round or Editorial; and a color, size and vertical position.
-3. Use the built-in mountain scene, or **Import photo** and **Paint subject** to mark what should appear in front of the clock. **Save depth**, then return to the editor.
-4. Tap **Open preview** for a full-screen view. With this preview open, turn the screen off and on to experiment with show-when-locked behavior. The alarm and camera buttons request Android unlock before opening those apps.
-5. **Close preview** or Back exits the preview. It does not launch itself at each wake.
+1. Install Prism and complete the one-time USB grant and private recovery backup in [live-clock setup](docs/research/2026-12-07-live-clock-replacement.md#setup).
+2. Open **Apply live wallpaper** → **Set wallpaper** → **Lock screen**. Your home wallpaper stays separate.
+3. Return to Prism and tap **Use Prism clock**, then close the editor and sleep/wake the phone.
+4. Choose Glass, Outline or Solid; Tall, Round or Editorial; and a color, size and position. Import a photo and **Paint subject** to place its foreground over the clock. The original mountain scene works immediately.
 
-**Preview live wallpaper** opens Android's own confirmation screen. The wallpaper clock is off by default because Pixel's clock remains visible. If you enable Prism's wallpaper clock, expect possible overlapping or duplicate clocks. Only apply the wallpaper if that tradeoff works for you. Restore your prior image through Wallpaper & style when finished.
+**Restore Pixel clock before uninstalling, clearing data or force-stopping Prism.** The app saves your original clock configuration. An independent USB recovery tool is included for cases where the app cannot run. See [restoration and limitations](docs/research/2026-12-07-live-clock-replacement.md#restore).
+
+**Open preview** is still available as a separate app preview with alarm/camera controls. Those preview buttons are not wallpaper controls; the live lock screen retains Android's native shortcuts.
 
 ## Included
 
@@ -48,11 +49,12 @@ ANDROID_SERIAL=DEVICE_SERIAL ./gradlew :app:connectedDebugAndroidTest
 
 The tests navigate the app and temporarily change and restore clock styling. Most photo tests use an isolated cache directory; the brush UI test temporarily replaces Prism's photo/mask with synthetic artwork and restores them in `finally`. Use a test installation without valuable app data: interruption or process death can prevent cleanup. Run them while the phone is available for testing. Full authentication, system wallpaper application, AOD, and battery life need separate manual tests. CI builds the device test APK but does not claim physical Pixel validation.
 
-To remove the prototype, uninstall **Prism** in Android settings. This also deletes its imported photo and mask; your gallery originals are unaffected. If Prism is your active wallpaper, select a replacement first.
+To remove Prism, first use **Restore Pixel clock**, choose a replacement lock wallpaper, then uninstall **Prism** in Android settings. This also deletes its imported photo and mask; your gallery originals are unaffected. If Prism is your active wallpaper, select a replacement first.
 
 ## Research and evidence
 
-- [Stock Pixel feasibility, baseline and API boundaries](docs/research/2026-12-07-stock-pixel-feasibility.md)
+- [Live visible clock replacement, device evidence and recovery](docs/research/2026-12-07-live-clock-replacement.md)
+- [Initial Pixel feasibility, baseline and API boundaries](docs/research/2026-12-07-stock-pixel-feasibility.md)
 - [Testing strategy and results](docs/testing.md)
 - [Installed skills and pinned sources](docs/skills.md)
 - [Contributor and Codex instructions](AGENTS.md)

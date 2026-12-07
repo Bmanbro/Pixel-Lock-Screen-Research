@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="com.android.systemui.permission.PLUGIN" />
+    <application android:label="Prism permission probe" android:allowBackup="false">
+        <service android:name=".ClockProbeService" android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.systemui.action.PLUGIN_CLOCK_PROVIDER" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
