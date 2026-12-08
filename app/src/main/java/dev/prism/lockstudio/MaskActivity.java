@@ -119,6 +119,8 @@ public class MaskActivity extends Activity {
         final Canvas maskCanvas = new Canvas(session.mask);
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         final PorterDuffColorFilter maskTint = new PorterDuffColorFilter(0x88c5f3d8, PorterDuff.Mode.SRC_IN);
+        final Paint brush = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final PorterDuffXfermode eraser = new PorterDuffXfermode(PorterDuff.Mode.CLEAR);
         float lastX, lastY, downX, downY, previousDistance, previousMidX, previousMidY;
         boolean navigating, stroke;
         byte[] beforeStroke;
@@ -150,10 +152,9 @@ public class MaskActivity extends Activity {
         }
         private void brushTo(float x, float y) {
             if (!stroke) { beforeStroke = session.alpha(); stroke = true; }
-            Paint brush = new Paint(Paint.ANTI_ALIAS_FLAG); brush.setColor(Color.WHITE);
-            brush.setStrokeCap(Paint.Cap.ROUND); brush.setStrokeJoin(Paint.Join.ROUND);
+            brush.setColor(Color.WHITE); brush.setStrokeCap(Paint.Cap.ROUND); brush.setStrokeJoin(Paint.Join.ROUND);
             brush.setStrokeWidth(Ui.dp(MaskActivity.this, 8 + session.brushProgress) / Math.max(.001f, scale()));
-            if (session.mode == 1) brush.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
+            brush.setXfermode(session.mode == 1 ? eraser : null);
             maskCanvas.drawLine(lastX, lastY, x, y, brush); lastX = x; lastY = y;
         }
         private void cancelStroke() {

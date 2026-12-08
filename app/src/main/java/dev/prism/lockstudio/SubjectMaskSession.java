@@ -2,7 +2,9 @@ package dev.prism.lockstudio;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.os.Handler;
 import android.os.Looper;
 import com.google.android.gms.common.moduleinstall.InstallStatusListener;
@@ -14,6 +16,7 @@ import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation;
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenter;
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions;
+import java.nio.ByteBuffer;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -38,24 +41,30 @@ final class SubjectMaskSession {
 
     SubjectMaskSession(Context appContext, Bitmap source, Bitmap existing) {
         context = appContext.getApplicationContext(); photo = source;
-        if (existing != null && existing.getWidth() == source.getWidth() && existing.getHeight() == source.getHeight()) {
-            mask = existing.copy(Bitmap.Config.ARGB_8888, true);
-        } else mask = Bitmap.createBitmap(source.getWidth(), source.getHeight(), Bitmap.Config.ARGB_8888);
+        // alpha-only mask at a quarter of the memory
+        mask = Bitmap.createBitmap(source.getWidth(), source.getHeight(), Bitmap.Config.ALPHA_8);
+        if (existing != null && existing.getWidth() == source.getWidth() && existing.getHeight() == source.getHeight())
+            new Canvas(mask).drawBitmap(existing, 0, 0, null);
         if (existing != null) existing.recycle();
     }
     void notifyChanged() { if (!disposed && changed != null) changed.run(); }
     byte[] alpha() {
-        int[] pixels = new int[mask.getWidth() * mask.getHeight()];
-        mask.getPixels(pixels, 0, mask.getWidth(), 0, 0, mask.getWidth(), mask.getHeight());
-        byte[] result = new byte[pixels.length];
-        for (int i = 0; i < pixels.length; i++) result[i] = (byte) Color.alpha(pixels[i]);
+        int w = mask.getWidth(), h = mask.getHeight(), stride = mask.getRowBytes();
+        byte[] rows = new byte[stride * h]; mask.copyPixelsToBuffer(ByteBuffer.wrap(rows));
+        if (stride == w) return rows;
+        byte[] result = new byte[w * h];
+        for (int y = 0; y < h; y++) System.arraycopy(rows, y * stride, result, y * w, w);
         return result;
     }
     void setAlpha(byte[] alpha) {
-        if (alpha.length != mask.getWidth() * mask.getHeight()) throw new IllegalArgumentException("Mask size mismatch");
-        int[] pixels = new int[alpha.length];
-        for (int i = 0; i < pixels.length; i++) pixels[i] = ((alpha[i] & 255) << 24) | 0x00ffffff;
-        mask.setPixels(pixels, 0, mask.getWidth(), 0, 0, mask.getWidth(), mask.getHeight());
+        int w = mask.getWidth(), h = mask.getHeight(), stride = mask.getRowBytes();
+        if (alpha.length != w * h) throw new IllegalArgumentException("Mask size mismatch");
+        byte[] rows = alpha;
+        if (stride != w) {
+            rows = new byte[stride * h];
+            for (int y = 0; y < h; y++) System.arraycopy(alpha, y * w, rows, y * stride, w);
+        }
+        mask.copyPixelsFromBuffer(ByteBuffer.wrap(rows));
     }
     void checkpoint() { history.checkpoint(alpha()); dirty = true; }
     void undo() {
@@ -195,7 +204,9 @@ final class SubjectMaskSession {
     void save() {
         if (busy || disposed) return;
         busy = saving = true; status = "Saving depth…"; notifyChanged();
-        Bitmap copy = mask.copy(Bitmap.Config.ARGB_8888, false);
+        // saved masks stay white with alpha
+        Bitmap copy = Bitmap.createBitmap(mask.getWidth(), mask.getHeight(), Bitmap.Config.ARGB_8888);
+        Paint white = new Paint(); white.setColor(Color.WHITE); new Canvas(copy).drawBitmap(mask, 0, 0, white);
         worker.execute(() -> {
             boolean success;
             try { PhotoStore.save(PhotoStore.maskFile(context), copy); success = true; }
