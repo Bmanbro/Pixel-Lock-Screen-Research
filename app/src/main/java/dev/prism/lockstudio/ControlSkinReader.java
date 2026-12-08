@@ -7,6 +7,8 @@ import java.util.Locale;
 /** Build-specific SystemUI allowlist. Only date/weather and known control labels are read. */
 final class ControlSkinReader {
     private static final String PREFIX="com.android.systemui:id/";
+    // matches visit order so most children come from one binder call
+    static final int PREFETCH=AccessibilityNodeInfo.FLAG_PREFETCH_DESCENDANTS_DEPTH_FIRST;
     interface Node {
         String getViewIdResourceName(); boolean isVisibleToUser(); void getBoundsInScreen(Rect r);
         boolean isLongClickable(); CharSequence getClassName(); CharSequence getText(); CharSequence getContentDescription();
@@ -23,7 +25,7 @@ final class ControlSkinReader {
         public CharSequence getText(){return n.getText();}
         public CharSequence getContentDescription(){return n.getContentDescription();}
         public int getChildCount(){return n.getChildCount();}
-        public Node getChild(int i){AccessibilityNodeInfo child=n.getChild(i);return child==null?null:new AndroidNode(child);}
+        public Node getChild(int i){AccessibilityNodeInfo child=n.getChild(i,PREFETCH);return child==null?null:new AndroidNode(child);}
     }
     static ControlSkinState read(AccessibilityNodeInfo root,int width,int height) {return read(new AndroidNode(root),width,height);}
     static ControlSkinState read(Node root,int width,int height) {
@@ -68,7 +70,7 @@ final class ControlSkinReader {
         if((PREFIX+"notification_stack_scroller").equals(id) || (PREFIX+"shared_notification_container").equals(id))return;
         // ViewFactoryHolder reports invisible even for visible embedded Android views on this build.
         // Explicit scene/bouncer/shade markers provide the gate; do not infer ancestry visibility here.
-        for(int i=0;i<node.getChildCount();i++) {Node child=node.getChild(i);if(child!=null)visit(child,s,w,h,depth+1,inLockscreen);}
+        for(int i=0;i<node.getChildCount() && !s.blocked;i++) {Node child=node.getChild(i);if(child!=null)visit(child,s,w,h,depth+1,inLockscreen);}
     }
     static boolean isBlockingId(String id) {
         if(id==null)return false;

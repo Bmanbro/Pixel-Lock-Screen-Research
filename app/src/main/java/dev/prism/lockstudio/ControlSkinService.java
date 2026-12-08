@@ -105,7 +105,7 @@ public class ControlSkinService extends AccessibilityService implements SharedPr
         for(AccessibilityWindowInfo window:getWindows()) {
             if(window.getType()==AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY)continue;
             if(!window.isActive() && !window.isFocused())continue;
-            AccessibilityNodeInfo root=window.getRoot();
+            AccessibilityNodeInfo root=window.getRoot(ControlSkinReader.PREFETCH);
             if(root==null || window.getType()!=AccessibilityWindowInfo.TYPE_SYSTEM || !"com.android.systemui".contentEquals(root.getPackageName()==null?"":root.getPackageName())) {next=null;break;}
             next=ControlSkinReader.read(root,overlay.getWidth(),overlay.getHeight());
             if(!next.usable()){next=null;break;}
