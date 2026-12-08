@@ -99,15 +99,17 @@ final class SceneRenderer {
     }
     private void drawClock(Canvas c, int w, int h, SceneSettings s, ZonedDateTime now, boolean date) {
         int tint = s.clockColor();
-        int layer = c.saveLayerAlpha(0, 0, w, h, Math.round(s.opacity * 255));
+        float width = w * s.size, height = h * s.height;
+        float left = (w - width) * s.horizontal, top = Math.min(h * s.position, h - height);
+        float dateY = Math.max(h * .10f, h * s.position - w * .055f), pad = w * .05f;
+        // opacity layer covers only the date and clock band
+        int layer = s.opacity >= 1 ? c.save()
+            : c.saveLayerAlpha(0, Math.min(top, date ? dateY - w * .043f : top) - pad, w, top + height + pad, Math.round(s.opacity * 255));
         paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         paint.setTextAlign(Paint.Align.CENTER); paint.setTextSize(w * .043f); paint.setColor(tint);
         paint.setShadowLayer(w * .009f, 0, 1, 0x77000000);
-        if (date) c.drawText(now.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())), w / 2f,
-            Math.max(h * .10f, h * s.position - w * .055f), paint);
+        if (date) c.drawText(now.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())), w / 2f, dateY, paint);
         paint.clearShadowLayer();
-        float width = w * s.size, height = h * s.height;
-        float left = (w - width) * s.horizontal, top = Math.min(h * s.position, h - height);
         Path glyph = ClockGlyphs.outline(FontCatalog.face(context, s.font, s.customFont),
             ClockMath.time(now, s.twentyFour), s.spacing, new RectF(left, top, left + width, top + height));
         drawMaterial(c, w, h, s, glyph, new RectF(left, top, left + width, top + height));
