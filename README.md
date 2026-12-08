@@ -2,7 +2,15 @@
 
 A live glass/depth lock-screen clock for the tested stock Pixel 7 Pro, plus a photo and clock editor. No root or bootloader changes.
 
+Prism is an experimental, vibe-coded project built with GPT-6 Astra. **It has known visual bugs**, especially during lock-screen transitions.
+
 **Now verified live on Android 17 build `CP3A.261005.002.A1`:** Prism makes the default native clock transparent through an ADB-enabled setting, then draws its own changing clock in a lock-screen-only live wallpaper. Android keeps authentication, notifications, date/weather and shortcuts. This is a visible clock replacement; it does not install a new SystemUI clock provider. Other builds and AOD are not validated.
+
+## Known visual issues
+
+- The native Pixel clock can briefly flash during sleep or wake transitions.
+- With **Match lock screen controls** enabled, native controls can briefly appear before the matching artwork. The transition may also temporarily cover status or notification information.
+- The transition work reduces some visible artifacts but is not seamless on every wake or unlock. See the [device findings](docs/research/2026-12-07-native-control-skins.md#wake-investigation) and [clock transition investigation](docs/research/2026-12-07-live-clock-replacement.md#wake-transition-limitation).
 
 ## Examples
 
