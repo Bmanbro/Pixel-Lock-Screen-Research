@@ -19,11 +19,12 @@ A live glass/depth lock-screen clock for the tested stock Pixel 7 Pro, plus a ph
 
 - Current local time/date, 12/24-hour format, three finishes, twelve font choices, custom font import, full RGB colors and two-color gradients.
 - Independent clock width/height, horizontal/vertical position, digit spacing, opacity, four style presets and named saved styles.
+- Optional build-scoped **Match lock screen controls** artwork: matching date/weather text, recognized weather symbols and shortcuts, and fingerprint artwork while Android reports an available, locked fingerprint sensor. Requires Android Accessibility consent; unknown icons stay native. Native touch actions and authentication remain in Android. See [control styling and limits](docs/research/2026-12-07-native-control-skins.md).
 - Optional matching Android system accent, with independent restoration. This tints native fingerprint/shortcut controls and other Android surfaces; it is not limited to the lock screen.
 - A shared background → clock → foreground compositor for editor, preview and wallpaper.
 - On-device automatic subject selection through ML Kit, connected-color tap selection, 1–8× pinch zoom/pan, paint/erase, adjustable brush/tolerance and undo/redo. Mask drafts survive rotation.
 - Photo import bounded to a 1600-pixel longest edge, private storage, and explicit backup/transfer exclusions.
-- Photos, masks and imported fonts stay in private app storage. The ML Kit dependencies add Internet/network-state permissions; first use can download a model through Google Play services. Image inference runs on device. No camera, broad storage, accessibility or notification-listener permission.
+- Photos, masks and imported fonts stay in private app storage. The ML Kit dependencies add Internet/network-state permissions; first use can download a model through Google Play services. Image inference runs on device. No camera, broad storage or notification-listener permission. Optional control styling requests Accessibility access; its reader uses only allowlisted control positions, date/weather and control labels, without storing or transmitting screen content.
 - Visibility-aware minute updates, with no wake lock or always-running foreground service.
 - Reproducible Gradle wrapper, unit tests, device tests, and GitHub build/lint/unit-test checks.
 
@@ -55,6 +56,7 @@ To remove Prism, first use **Restore Pixel clock**, choose a replacement lock wa
 
 ## Research and evidence
 
+- [Native control artwork, transition investigation and rollback](docs/research/2026-12-07-native-control-skins.md)
 - [Customization and subject tools](docs/research/2026-12-07-customization.md)
 - [Native control color investigation](docs/research/2026-12-07-system-control-styling.md)
 - [Live visible clock replacement, device evidence and recovery](docs/research/2026-12-07-live-clock-replacement.md)

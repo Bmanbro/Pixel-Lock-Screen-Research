@@ -5,4 +5,6 @@
     <string name="scene_status">%1$s%2$s</string>
     <string name="font_label">Font · %1$s</string>
     <string name="font_sample">%1$s   12:48</string>
+    <string name="control_skin_name">Prism control styling</string>
+    <string name="control_skin_description">Optional matching artwork over the native lock screen. Reads SystemUI control positions, date, weather and fingerprint/shortcut labels. Does not read notifications, PIN input or app text, save screen contents, intercept touches or perform actions. Your photo briefly covers the wake animation. Android keeps authentication and shortcuts. Turn off at any time to show the original controls.</string>
 </resources>

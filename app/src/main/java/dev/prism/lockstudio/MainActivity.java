@@ -92,6 +92,15 @@ public class MainActivity extends Activity {
             try {Ui.toast(this,NativeAccent.restore(this)?"Previous system accent restored.":"No Prism accent to restore; your current theme is kept.");}
             catch(RuntimeException e){Ui.toast(this,"Accent restore failed. Keep Prism installed and retry after USB setup.");}
         }),8);
+        Ui.add(body,Ui.button(this,"Match lock screen controls",false,v -> new AlertDialog.Builder(this)
+            .setTitle("Style native lock screen controls")
+            .setMessage("Prism uses Accessibility access to place matching artwork over date, weather, fingerprint and recognized shortcuts. It reads their positions and labels only, never notifications, PIN input or app text. Nothing is saved or sent. Touches go directly to Android. Unknown icons stay native. Your photo briefly covers the wake animation, delaying other lock-screen information for about a second. Artwork hides during unlock. Works with Prism clock on this tested Pixel build.")
+            .setNegativeButton("Cancel",null).setPositiveButton("Open accessibility settings",(d,w) -> {
+                ControlSkinService.request(this,true);
+                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                Ui.toast(this,"Choose Prism control styling and turn it on.");
+            }).show()),10);
+        Ui.add(body,Ui.button(this,"Show original controls",false,v -> {ControlSkinService.request(this,false);Ui.toast(this,"Original Android controls shown.");}),8);
         section(body, "02", "Photo & depth");
         toggle(body, "Subject in front of clock", settings.depth, checked -> { settings.depth = checked; changed(); });
         LinearLayout photoActions = Ui.row(this);

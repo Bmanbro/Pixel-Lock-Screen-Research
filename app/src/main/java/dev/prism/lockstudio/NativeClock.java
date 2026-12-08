@@ -20,6 +20,9 @@ final class NativeClock {
         return c.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED;
     }
     static boolean active(Context c) { return prefs(c).getBoolean("pending", false); }
+    static boolean applied(Context c) {
+        return active(c) && permitted(c) && java.util.Objects.equals(prefs(c).getString("applied",null),Settings.Secure.getString(c.getContentResolver(),KEY));
+    }
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
     static boolean wallpaperApplied(Context c) {
         if (Build.VERSION.SDK_INT < 34) return false;

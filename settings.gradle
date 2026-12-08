@@ -10,3 +10,5 @@ include ':app'
 include ':clockprobe', ':overlayprobe'
 project(':clockprobe').projectDir = file('probes/clockprobe')
 project(':overlayprobe').projectDir = file('probes/overlayprobe')
+include ':skinprobe'
+project(':skinprobe').projectDir = file('probes/skinprobe')

@@ -11,6 +11,12 @@ final class SceneRenderer {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private Bitmap photo, foreground;
     private Context context;
+    private boolean loaded;
+    private long photoTime,photoLength,maskTime,maskLength;
+    void loadIfChanged(Context c) {
+        java.io.File p=PhotoStore.photoFile(c),m=PhotoStore.maskFile(c);
+        if(!loaded || p.lastModified()!=photoTime || p.length()!=photoLength || m.lastModified()!=maskTime || m.length()!=maskLength)load(c);
+    }
 
     void load(Context c) {
         release(); context = c.getApplicationContext();
@@ -25,11 +31,13 @@ final class SceneRenderer {
             paint.setXfermode(null);
         }
         if (mask != null) mask.recycle();
+        java.io.File p=PhotoStore.photoFile(c),m=PhotoStore.maskFile(c);
+        photoTime=p.lastModified();photoLength=p.length();maskTime=m.lastModified();maskLength=m.length();loaded=true;
     }
     void release() {
         if (photo != null) photo.recycle();
         if (foreground != null) foreground.recycle();
-        photo = null; foreground = null;
+        photo = null; foreground = null; loaded=false;
     }
     boolean hasPhoto() { return photo != null; }
     boolean hasDepthMask() { return foreground != null; }
@@ -102,6 +110,13 @@ final class SceneRenderer {
         float left = (w - width) * s.horizontal, top = Math.min(h * s.position, h - height);
         Path glyph = ClockGlyphs.outline(FontCatalog.face(context, s.font, s.customFont),
             ClockMath.time(now, s.twentyFour), s.spacing, new RectF(left, top, left + width, top + height));
+        drawMaterial(c, w, h, s, glyph, new RectF(left, top, left + width, top + height));
+        c.restoreToCount(layer);
+    }
+    /** Shared finish for clocks and the optional native-control artwork. */
+    void drawMaterial(Canvas c, int w, int h, SceneSettings s, Path glyph, RectF bounds) {
+        paint.reset(); paint.setAntiAlias(true); paint.setFilterBitmap(true);
+        int tint = s.clockColor();
         if (s.style == 0) {
             // Photo refraction is clipped to the glyph, with a translucent tint and lit edges.
             if (photo != null) {
@@ -110,24 +125,23 @@ final class SceneRenderer {
                 paint.setShader(image); paint.setAlpha(200); c.drawPath(glyph, paint);
                 paint.setAlpha(255); paint.setShader(null);
             }
-            paint.setShader(new LinearGradient(0, h * s.position, w, h * s.position + height,
+            paint.setShader(new LinearGradient(0, bounds.top, w, bounds.bottom,
                 new int[]{withAlpha(tint, 210), withAlpha(tint, 75), withAlpha(s.gradient ? s.endColor : tint, 140)},
                 new float[]{0, .52f, 1}, Shader.TileMode.CLAMP));
             c.drawPath(glyph, paint); paint.setShader(null);
             paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(Math.max(1, w * .0023f));
-            paint.setShader(new LinearGradient(0, h * s.position, w, h * s.position + height,
+            paint.setShader(new LinearGradient(0, bounds.top, w, bounds.bottom,
                 new int[]{0xf5ffffff, withAlpha(tint, 100), 0xc5ffffff}, null, Shader.TileMode.CLAMP));
             c.drawPath(glyph, paint); paint.setShader(null); paint.setStyle(Paint.Style.FILL);
         } else if (s.style == 1) {
             paint.setColor(tint); paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(w * .0035f);
-            if (s.gradient) paint.setShader(new LinearGradient(left, top, left + width, top + height, tint, s.endColor, Shader.TileMode.CLAMP));
+            if (s.gradient) paint.setShader(new LinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom, tint, s.endColor, Shader.TileMode.CLAMP));
             c.drawPath(glyph, paint); paint.setShader(null); paint.setStyle(Paint.Style.FILL);
         } else {
             paint.setColor(tint);
-            if (s.gradient) paint.setShader(new LinearGradient(left, top, left + width, top + height, tint, s.endColor, Shader.TileMode.CLAMP));
+            if (s.gradient) paint.setShader(new LinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom, tint, s.endColor, Shader.TileMode.CLAMP));
             c.drawPath(glyph, paint); paint.setShader(null);
         }
-        c.restoreToCount(layer);
     }
     private static int withAlpha(int color, int alpha) { return (color & 0xffffff) | (alpha << 24); }
 }

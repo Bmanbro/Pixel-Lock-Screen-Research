@@ -28,7 +28,7 @@ jobs:
       - name: Verify recovery tool
         run: python3 -B -m unittest discover -s tools -p 'test_*.py'
       - name: Build, lint and unit tests
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug :app:testDebugUnitTest :clockprobe:assembleDebug :clockprobe:lintDebug :overlayprobe:assembleDebug :overlayprobe:lintDebug --no-daemon --console=plain
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug :app:testDebugUnitTest :clockprobe:assembleDebug :clockprobe:lintDebug :overlayprobe:assembleDebug :overlayprobe:lintDebug :skinprobe:assembleDebug :skinprobe:lintDebug --no-daemon --console=plain
       - name: Upload check reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -32,7 +32,7 @@ public class PrismWallpaper extends WallpaperService {
         }
         @Override public void onVisibilityChanged(boolean v) {
             visible = v; handler.removeCallbacks(tick);
-            if (v) { renderer.load(PrismWallpaper.this); draw(); }
+            if (v) { renderer.loadIfChanged(PrismWallpaper.this); draw(); }
         }
         @Override public void onWallpaperFlagsChanged(int which) { NativeClock.reconcile(PrismWallpaper.this); draw(); }
         @Override public void onSurfaceCreated(SurfaceHolder holder) { super.onSurfaceCreated(holder); ready = true; draw(); }
