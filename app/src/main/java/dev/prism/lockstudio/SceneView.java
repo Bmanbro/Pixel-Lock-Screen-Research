@@ -34,7 +34,7 @@ final class SceneView extends View {
         setContentDescription("Live clock with layered mountain artwork");
     }
     void reload() {
-        settings = SceneSettings.load(getContext()); renderer.load(getContext()); invalidate();
+        settings = SceneSettings.load(getContext()); renderer.loadIfChanged(getContext()); invalidate();
         setContentDescription(renderer.hasPhoto() ? "Live clock with your photo" : "Live clock with layered mountain artwork");
     }
     private void restartTick() {
