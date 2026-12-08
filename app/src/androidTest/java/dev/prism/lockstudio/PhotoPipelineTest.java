@@ -65,6 +65,24 @@ public class PhotoPipelineTest {
             renderer.release(); photo.recycle(); mask.recycle(); plain.recycle(); layered.recycle(); PhotoStore.reset(c); c.getFilesDir().delete();
         }
     }
+    @Test public void renderersShareOnePhotoAndReloadOnlyWhenItChanges() throws Exception {
+        Context c = fixtureContext();
+        Bitmap first = Bitmap.createBitmap(40, 80, Bitmap.Config.ARGB_8888), second = Bitmap.createBitmap(50, 80, Bitmap.Config.ARGB_8888);
+        Bitmap out = Bitmap.createBitmap(40, 80, Bitmap.Config.ARGB_8888);
+        first.eraseColor(0xff17334c); second.eraseColor(0xff4c3317);
+        SceneRenderer a = new SceneRenderer(), b = new SceneRenderer(); SceneSettings s = new SceneSettings();
+        try {
+            PhotoStore.save(PhotoStore.photoFile(c), first); a.load(c); b.load(c);
+            assertFalse(b.loadIfChanged(c));
+            a.release();
+            b.draw(new Canvas(out), 40, 80, s, ZonedDateTime.now(), false);
+            assertEquals("Releasing one renderer must not recycle another's photo", 0xff17334c, out.getPixel(20, 10));
+            PhotoStore.save(PhotoStore.photoFile(c), second);
+            assertTrue(b.loadIfChanged(c));
+            b.draw(new Canvas(out), 40, 80, s, ZonedDateTime.now(), false);
+            assertEquals(0xff4c3317, out.getPixel(20, 10));
+        } finally { a.release(); b.release(); first.recycle(); second.recycle(); out.recycle(); PhotoStore.reset(c); c.getFilesDir().delete(); }
+    }
     @Test public void corruptPhotoFailsWithoutReplacingTheSavedPhoto() throws Exception {
         Context c = fixtureContext();
         Bitmap original = Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888); original.eraseColor(Color.RED);

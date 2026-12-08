@@ -73,4 +73,15 @@ public class SubjectMaskDeviceTest {
             s.dispose();
         });
     }
+    @Test public void oddWidthMaskRoundTripsAndKeepsSavedAlpha() {
+        Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Bitmap photo = Bitmap.createBitmap(101, 37, Bitmap.Config.ARGB_8888), saved = Bitmap.createBitmap(101, 37, Bitmap.Config.ARGB_8888);
+        saved.setPixel(100, 36, Color.argb(200, 255, 255, 255));
+        SubjectMaskSession s = new SubjectMaskSession(c, photo, saved);
+        byte[] alpha = s.alpha();
+        assertEquals(101 * 37, alpha.length); assertEquals(200, alpha[alpha.length - 1] & 255);
+        for (int i = 0; i < alpha.length; i += 3) alpha[i] = (byte) i;
+        s.setAlpha(alpha); assertArrayEquals(alpha, s.alpha());
+        s.dispose();
+    }
 }
