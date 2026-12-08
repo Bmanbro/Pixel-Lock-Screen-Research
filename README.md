@@ -4,6 +4,14 @@ A live glass/depth lock-screen clock for the tested stock Pixel 7 Pro, plus a ph
 
 **Now verified live on Android 17 build `CP3A.261005.002.A1`:** Prism makes the default native clock transparent through an ADB-enabled setting, then draws its own changing clock in a lock-screen-only live wallpaper. Android keeps authentication, notifications, date/weather and shortcuts. This is a visible clock replacement; it does not install a new SystemUI clock provider. Other builds and AOD are not validated.
 
+## Examples
+
+Two cropped examples show the clock layered with Prism's illustrated mountain scene and an imported mountain photo. Clock style, color, size and foreground masking can be customized.
+
+| Illustrated mountain | Imported photo |
+| :---: | :---: |
+| <img src="docs/images/prism-mountain-art.jpg" alt="Translucent clock behind an illustrated mountain scene" width="300"> | <img src="docs/images/prism-photo-clock.jpg" alt="Translucent clock behind a snowy mountain photo" width="300"> |
+
 ## Use the live clock
 
 1. Install Prism and complete the one-time USB grant and private recovery backup in [live-clock setup](docs/research/2026-12-07-live-clock-replacement.md#setup).
@@ -65,6 +73,6 @@ To remove Prism, first use **Restore Pixel clock**, choose a replacement lock wa
 - [Installed skills and pinned sources](docs/skills.md)
 - [Contributor and Codex instructions](AGENTS.md)
 
-The example screenshot supplied in the conversation is a visual reference, not a bundled asset. The mountain scene and icon paths are original code-drawn artwork. Photos, device identifiers, screenshots with personal content, and raw traces stay out of Git.
+The illustrated mountain scene and icon paths are original code-drawn artwork. The examples above are cropped to remove personal status and owner information; private photos, device identifiers, screenshots with personal content, and raw traces stay out of Git.
 
 Bundled font sources, pinned revision, hashes and OFL licenses are in [font licenses](docs/licenses/fonts/manifest.json). Custom imports support up to 20 font files, each at most 12 MB; Android must be able to load their digits.
