@@ -8,36 +8,57 @@ import java.util.Locale;
 
 /** One compositing pipeline for editor, preview and wallpaper: background -> clock -> subject. */
 final class SceneRenderer {
+    // wallpaper, overlay and editor share one decoded copy per photo and mask version
+    private static final class Images {
+        final String key; final Bitmap photo, foreground; int users;
+        Images(String key, Bitmap photo, Bitmap foreground) { this.key = key; this.photo = photo; this.foreground = foreground; }
+    }
+    private static Images shared;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private Images images;
     private Bitmap photo, foreground;
     private Context context;
-    private boolean loaded;
-    private long photoTime,photoLength,maskTime,maskLength;
-    void loadIfChanged(Context c) {
+    private static String key(Context c) {
         java.io.File p=PhotoStore.photoFile(c),m=PhotoStore.maskFile(c);
-        if(!loaded || p.lastModified()!=photoTime || p.length()!=photoLength || m.lastModified()!=maskTime || m.length()!=maskLength)load(c);
+        return p.getPath()+"/"+p.lastModified()+"/"+p.length()+"/"+m.lastModified()+"/"+m.length();
+    }
+    boolean loadIfChanged(Context c) {
+        if(images!=null && images.key.equals(key(c)))return false;
+        load(c);return true;
     }
 
     void load(Context c) {
+        String key = key(c); Images next;
+        synchronized (SceneRenderer.class) {
+            if (shared == null || !shared.key.equals(key)) shared = decode(c, key);
+            next = shared; next.users++;
+        }
         release(); context = c.getApplicationContext();
-        photo = PhotoStore.load(PhotoStore.photoFile(c));
+        images = next; photo = next.photo; foreground = next.foreground;
+    }
+    private static Images decode(Context c, String key) {
+        Bitmap photo = PhotoStore.load(PhotoStore.photoFile(c)), foreground = null;
         Bitmap mask = PhotoStore.load(PhotoStore.maskFile(c));
         if (photo != null && mask != null && photo.getWidth() == mask.getWidth() && photo.getHeight() == mask.getHeight()) {
             foreground = Bitmap.createBitmap(photo.getWidth(), photo.getHeight(), Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(foreground);
-            canvas.drawBitmap(photo, 0, 0, paint);
-            paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-            canvas.drawBitmap(mask, 0, 0, paint);
-            paint.setXfermode(null);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            canvas.drawBitmap(photo, 0, 0, p);
+            p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+            canvas.drawBitmap(mask, 0, 0, p);
         }
         if (mask != null) mask.recycle();
-        java.io.File p=PhotoStore.photoFile(c),m=PhotoStore.maskFile(c);
-        photoTime=p.lastModified();photoLength=p.length();maskTime=m.lastModified();maskLength=m.length();loaded=true;
+        return new Images(key, photo, foreground);
     }
     void release() {
-        if (photo != null) photo.recycle();
-        if (foreground != null) foreground.recycle();
-        photo = null; foreground = null; loaded=false;
+        if (images != null) synchronized (SceneRenderer.class) {
+            if (--images.users == 0) {
+                if (images.photo != null) images.photo.recycle();
+                if (images.foreground != null) images.foreground.recycle();
+                if (shared == images) shared = null;
+            }
+        }
+        images = null; photo = null; foreground = null;
     }
     boolean hasPhoto() { return photo != null; }
     boolean hasDepthMask() { return foreground != null; }
